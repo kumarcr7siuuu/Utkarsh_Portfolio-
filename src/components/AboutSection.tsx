@@ -89,8 +89,8 @@ const CERTIFICATIONS = [
 const CONTACT_LINKS = [
   {
     label: 'EMAIL',
-    value: 'Kumarrutkarsh@gmail.com',
-    href: 'mailto:Kumarrutkarsh@gmail.com',
+    value: 'kumarrutkarsh@gmail.com',
+    href: 'mailto:kumarrutkarsh@gmail.com',
     external: false,
   },
   {

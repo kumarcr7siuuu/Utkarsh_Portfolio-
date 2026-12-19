@@ -553,13 +553,13 @@ export function PortfolioWorkspace() {
               </nav>
 
               <a
-                href={sanitizeHref('mailto:quyncao.design@gmail.com', false)}
+                href={sanitizeHref('mailto:kumarrutkarsh@gmail.com', false)}
                 referrerPolicy="no-referrer"
                 className={`cursor-pointer font-sans text-[11px] font-bold tracking-[0.08em] uppercase transition-opacity duration-200 hover:opacity-85 ${
                   isDetailActive ? 'text-[#FFFFFF]' : 'text-[#F3EAD3]'
                 }`}
               >
-                <RollButtonText text="QUYNCAO.DESIGN@GMAIL.COM ↗" />
+                <RollButtonText text="KUMARRUTKARSH@GMAIL.COM ↗" />
               </a>
             </header>
 

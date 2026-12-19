@@ -111,11 +111,11 @@ export function MobileDock({
                 LET&apos;S TALK
               </span>
               <a
-                href={sanitizeHref('mailto:quyncao.design@gmail.com', false)}
+                href={sanitizeHref('mailto:kumarrutkarsh@gmail.com', false)}
                 referrerPolicy="no-referrer"
                 className="mt-1 inline-block font-sans text-xs font-bold tracking-[0.06em] uppercase transition-opacity hover:opacity-75"
               >
-                QUYNCAO.DESIGN@GMAIL.COM ↗
+                KUMARRUTKARSH@GMAIL.COM ↗
               </a>
             </div>
           </motion.div>
