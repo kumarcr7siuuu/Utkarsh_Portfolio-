@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
+import { sanitizeHref } from '@/lib/security'
 
 export type NavTab = 'work' | 'about' | 'playground'
 
@@ -110,7 +111,8 @@ export function MobileDock({
                 LET&apos;S TALK
               </span>
               <a
-                href="mailto:quyncao.design@gmail.com"
+                href={sanitizeHref('mailto:quyncao.design@gmail.com', false)}
+                referrerPolicy="no-referrer"
                 className="mt-1 inline-block font-sans text-xs font-bold tracking-[0.06em] uppercase transition-opacity hover:opacity-75"
               >
                 QUYNCAO.DESIGN@GMAIL.COM ↗

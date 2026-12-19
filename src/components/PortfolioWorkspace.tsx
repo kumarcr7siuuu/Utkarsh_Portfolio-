@@ -1,19 +1,18 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import {
-  AnimatePresence,
-  motion,
-  useMotionValue,
-  useTransform,
-  type MotionValue,
-} from 'framer-motion'
+import { AnimatePresence, motion, useMotionValue, useTransform, type MotionValue } from 'framer-motion'
 import { PORTFOLIO_PROJECTS, type PortfolioProject } from '@/data/projects'
+import { sanitizeHref, sanitizeHexColor } from '@/lib/security'
+import { AboutSection } from './AboutSection'
+import { AsciiPortrait } from './AsciiPortrait'
+import { BrandLogo } from './BrandLogo'
 import { CaseStudyGallery } from './CaseStudyGallery'
 import { CustomCursor, type CursorMode } from './CustomCursor'
 import { FilmGrainOverlay } from './FilmGrainOverlay'
 import { MetadataDrum } from './MetadataDrum'
 import { MobileDock, type NavTab } from './MobileDock'
+import { MothlightGame } from './MothlightGame'
 import { Preloader } from './Preloader'
 import {
   MobileProjectInfoSheet,
@@ -330,15 +329,17 @@ export function PortfolioWorkspace() {
   }
 
   const isDetailActive = selectedProject !== null && !isClosingDetail
+  const isAboutLeftActive = activeNav === 'about' && !isDetailActive
+  const isClockHidden = isDetailActive || isAboutLeftActive
 
   const leftPanelBg = isDetailActive
-    ? selectedProject.themeBg
+    ? sanitizeHexColor(selectedProject.themeBg, '#000000')
     : isInverted
       ? '#F7F5F0'
       : '#000000'
 
   const leftPanelText = isDetailActive
-    ? selectedProject.themeText
+    ? sanitizeHexColor(selectedProject.themeText, '#FFFFFF')
     : isInverted
       ? '#141414'
       : '#FFFFFF'
@@ -395,30 +396,61 @@ export function PortfolioWorkspace() {
               : 'background-color 350ms ease-in-out, color 350ms ease-in-out',
           }}
         >
-          {/* Top Location Header */}
+          {/* Full-Bleed About ASCII Portrait Background (covers whole left section) */}
+          <AnimatePresence>
+            {isAboutLeftActive && (
+              <motion.div
+                key="about-ascii-portrait"
+                initial={{ opacity: 0, scale: 0.98 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.98 }}
+                transition={{ duration: 0.35, ease: TRANSITION_EASE }}
+                className="pointer-events-none absolute inset-0 z-0"
+              >
+                <AsciiPortrait isInverted={isInverted} />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-0 h-20"
+                  style={{
+                    background: `linear-gradient(to bottom, ${leftPanelBg}, transparent)`,
+                  }}
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-20"
+                  style={{
+                    background: `linear-gradient(to top, ${leftPanelBg}, transparent)`,
+                  }}
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* Top Brand & Location Header */}
           <motion.div
             initial={false}
             animate={{ opacity: isDetailActive ? 0 : 1 }}
             transition={{ duration: 0.25, ease: TRANSITION_EASE }}
-            className="pointer-events-none flex justify-center"
+            className="pointer-events-none relative z-10 flex items-center justify-between"
           >
-            <span className="font-sans text-[11px] font-bold tracking-[0.1em] uppercase">
+            <BrandLogo size={20} showWordmark />
+            <span className="font-sans text-[11px] font-bold tracking-[0.1em] uppercase opacity-75">
               JAIPUR, INDIA
             </span>
           </motion.div>
 
           {/* Central Dynamic Area: Live Radial Clock OR Project Details */}
-          <div className="relative flex flex-1 items-center justify-center overflow-hidden">
+          <div className="relative z-10 flex flex-1 items-center justify-center overflow-hidden">
             {/* Live Radial Clock (kept mounted so time & rollover never reset) */}
             <motion.div
               initial={false}
               animate={{
-                opacity: isDetailActive ? 0 : 1,
-                scale: isDetailActive ? 0.97 : 1,
+                opacity: isClockHidden ? 0 : 1,
+                scale: isClockHidden ? 0.97 : 1,
               }}
               transition={{ duration: 0.25, ease: TRANSITION_EASE }}
               className={
-                isDetailActive
+                isClockHidden
                   ? 'pointer-events-none flex h-full w-full items-center justify-center'
                   : 'flex h-full w-full items-center justify-center'
               }
@@ -429,7 +461,10 @@ export function PortfolioWorkspace() {
             {/* Project Details Overlay */}
             <AnimatePresence mode="wait">
               {isDetailActive && selectedProject && (
-                <div className="absolute inset-0 flex items-center">
+                <div
+                  key={`detail-${selectedProject.id}`}
+                  className="absolute inset-0 flex items-center"
+                >
                   <ProjectDetailsPanel project={selectedProject} />
                 </div>
               )}
@@ -480,7 +515,8 @@ export function PortfolioWorkspace() {
             ref={rightPanelRef}
             onScroll={syncScrollProgress}
             className={`no-scrollbar relative h-full w-full ${
-              isIntroAnimating && activeNav === 'work' && !selectedProject
+              (isIntroAnimating && activeNav === 'work' && !selectedProject) ||
+              activeNav === 'playground'
                 ? 'overflow-hidden'
                 : activeNav === 'work' && !selectedProject
                   ? 'snap-y snap-mandatory overflow-x-hidden overflow-y-auto'
@@ -517,7 +553,8 @@ export function PortfolioWorkspace() {
               </nav>
 
               <a
-                href="mailto:quyncao.design@gmail.com"
+                href={sanitizeHref('mailto:quyncao.design@gmail.com', false)}
+                referrerPolicy="no-referrer"
                 className={`cursor-pointer font-sans text-[11px] font-bold tracking-[0.08em] uppercase transition-opacity duration-200 hover:opacity-85 ${
                   isDetailActive ? 'text-[#FFFFFF]' : 'text-[#F3EAD3]'
                 }`}
@@ -570,24 +607,12 @@ export function PortfolioWorkspace() {
 
             {/* ABOUT TAB */}
             {activeNav === 'about' && (
-              <motion.div
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.35, ease: TRANSITION_EASE }}
-                className="flex min-h-full flex-col justify-center px-6 pt-10 pb-28 sm:px-8 lg:min-h-[75vh] lg:px-10 lg:pt-[88px] lg:pb-16"
-              >
-                <span className="font-sans text-[11px] font-bold tracking-[0.1em] uppercase opacity-50">
-                  ABOUT STUDIO
-                </span>
-                <h2 className="mt-4 max-w-xl font-sans text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl">
-                  Independent digital product designer crafting kinetic interfaces.
-                </h2>
-                <p className="mt-6 max-w-lg font-sans text-base leading-relaxed opacity-70">
-                  Based in Jaipur, India — partnering with consumer apps,
-                  motorsports flagships, and wearable hardware founders to build
-                  tactile digital products with sharp typography and calm motion.
-                </p>
-              </motion.div>
+              <AboutSection
+                inverted={mobileSurfaceInverted}
+                onInteractiveHover={(hovering) =>
+                  setCursorMode(hovering ? 'focus' : 'default')
+                }
+              />
             )}
 
             {/* PLAYGROUND TAB */}
@@ -596,63 +621,27 @@ export function PortfolioWorkspace() {
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.35, ease: TRANSITION_EASE }}
-                className="px-6 pt-10 pb-28 sm:px-8 lg:px-10 lg:pt-[88px] lg:pb-12"
+                className="flex h-full w-full flex-col px-3 pt-3 pb-24 sm:px-5 sm:pt-4 lg:px-6 lg:pt-[76px] lg:pb-5"
               >
-                <div className="flex items-end justify-between gap-4">
-                  <div>
-                    <span className="font-sans text-[11px] font-bold tracking-[0.1em] uppercase opacity-50">
-                      MOTION EXPERIMENTS
+                <div className="mb-2.5 flex items-center justify-between gap-4 px-1">
+                  <div className="flex items-center gap-2">
+                    <span className="inline-block h-1.5 w-1.5 bg-[#FF4D00]" />
+                    <span className="font-sans text-[11px] font-bold tracking-[0.1em] uppercase opacity-60">
+                      PLAYGROUND · MOTHLIGHT ASCII
                     </span>
-                    <h2 className="mt-2 font-sans text-2xl font-bold tracking-tight sm:text-3xl lg:hidden">
-                      Playground
-                    </h2>
                   </div>
-                  <span className="font-sans text-3xl font-bold tracking-tight tabular-nums opacity-35 lg:hidden">
-                    04
+                  <span className="hidden font-sans text-[10px] font-bold tracking-[0.08em] uppercase opacity-45 sm:inline">
+                    WASD · CLICK/J · SPACE · TOUCH JOYSTICK
                   </span>
                 </div>
 
-                <div className="mt-6 grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2">
-                  {[
-                    {
-                      id: 'exp-01',
-                      title: 'Radial Second-Tick Synthesis',
-                      tag: 'SVG / TIMING',
-                    },
-                    {
-                      id: 'exp-02',
-                      title: 'Slot-Machine Scroll Drum',
-                      tag: 'MOTION VALUE',
-                    },
-                    {
-                      id: 'exp-03',
-                      title: 'Curved Curtain Bezier Exit',
-                      tag: 'SPRING PHYSICS',
-                    },
-                    {
-                      id: 'exp-04',
-                      title: 'Character Scramble Decoder',
-                      tag: 'TYPOGRAPHY',
-                    },
-                  ].map((item) => (
-                    <div
-                      key={item.id}
-                      onMouseEnter={() => setCursorMode('focus')}
-                      onMouseLeave={() => setCursorMode('default')}
-                      className={`flex h-44 flex-col justify-between border p-5 transition-colors sm:h-52 sm:p-6 ${
-                        mobileSurfaceInverted
-                          ? 'border-black/15 bg-black/[0.04] hover:border-black/35 lg:border-white/15 lg:bg-[#080808] lg:hover:border-white/35'
-                          : 'border-white/15 bg-[#080808] hover:border-white/35'
-                      }`}
-                    >
-                      <span className="font-sans text-[10px] font-bold tracking-[0.12em] text-[#FF4D00] uppercase">
-                        {item.tag}
-                      </span>
-                      <h3 className="font-sans text-xl font-bold tracking-tight">
-                        {item.title}
-                      </h3>
-                    </div>
-                  ))}
+                <div className="min-h-0 flex-1">
+                  <MothlightGame
+                    soundEnabled={soundEnabled}
+                    onInteractiveHover={(hovering) =>
+                      setCursorMode(hovering ? 'focus' : 'default')
+                    }
+                  />
                 </div>
               </motion.div>
             )}
@@ -689,8 +678,9 @@ export function PortfolioWorkspace() {
               color: isInverted ? '#141414' : '#FFFFFF',
             }}
           >
-            <div className="pointer-events-none flex justify-center">
-              <span className="font-sans text-[11px] font-bold tracking-[0.1em] uppercase">
+            <div className="pointer-events-none flex items-center justify-between">
+              <BrandLogo size={20} showWordmark />
+              <span className="font-sans text-[11px] font-bold tracking-[0.1em] uppercase opacity-75">
                 JAIPUR, INDIA
               </span>
             </div>

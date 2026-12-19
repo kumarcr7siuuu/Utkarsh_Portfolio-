@@ -233,7 +233,7 @@ function MockupArtwork({
       >
         {title.split(' ')[0]}
       </span>
-      <span className="font-sans text-[10px] font-bold tracking-[0.1em] text-[#FF4D00] uppercase">
+      <span className="font-sans text-[10px] font-bold tracking-[0.1em] uppercase opacity-55">
         VERIFIED IMPACT ↗
       </span>
     </div>
@@ -406,7 +406,7 @@ export function CaseStudyGallery({
               {nextProject.title}
             </span>
           </div>
-          <span className="font-sans text-xs font-bold tracking-[0.1em] text-[#FFFFFF]/65 uppercase transition-transform duration-300 group-hover:translate-x-1 group-hover:text-[#FF4D00]">
+          <span className="font-sans text-xs font-bold tracking-[0.1em] text-[#FFFFFF]/65 uppercase transition-all duration-300 group-hover:translate-x-1 group-hover:text-[#FFFFFF]">
             OPEN ↗
           </span>
         </button>

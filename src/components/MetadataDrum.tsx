@@ -171,7 +171,7 @@ export function MetadataDrum({
         opacity: visible ? 1 : 0,
       }}
       transition={{ duration: visible ? 0.15 : 0.2, ease: TRANSITION_EASE }}
-      className="pointer-events-none fixed top-1/2 right-2 left-2 z-20 -translate-y-1/2 bg-gradient-to-b from-transparent via-[#000000]/40 to-transparent px-4 py-4 sm:px-6 md:px-10 lg:right-2.5 lg:left-[calc(42%+10px)]"
+      className="pointer-events-none fixed top-1/2 right-2 left-2 z-20 -translate-y-1/2 px-4 py-4 sm:px-6 md:px-10 lg:right-2.5 lg:left-[calc(42%+10px)]"
     >
       <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 drop-shadow-[0_1px_10px_rgba(0,0,0,0.85)] md:grid-cols-[44px_minmax(0,1fr)_auto_minmax(0,1fr)_48px] md:gap-5">
         {/* Column 1: Index (Tablet & Desktop) */}
