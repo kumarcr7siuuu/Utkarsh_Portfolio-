@@ -3,7 +3,7 @@ import { headers } from 'next/headers'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'Quyn Cao — Interactive Design Portfolio',
+  title: 'Utkarsh Portfolio',
   description:
     'Split-screen interactive portfolio featuring a live radial second-tick clock, slot-machine project drum, and case study transitions.',
   icons: {
