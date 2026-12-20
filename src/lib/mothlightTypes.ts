@@ -1,6 +1,38 @@
-export interface Vec2 {
+export interface RibbonNode {
   x: number
+  y: number
   z: number
+}
+
+export interface InputState {
+  moveX: number
+  moveZ: number
+  /** World-space aim angle (atan2(dx, dz)) or null to auto-aim. */
+  aimAngle: number | null
+  attackPressed: boolean
+  dashPressed: boolean
+}
+
+export interface GameAudioCallbacks {
+  onSlash?: (combo: number) => void
+  onDash?: () => void
+  onHit?: (purified: boolean) => void
+  onWisp?: () => void
+  onHurt?: () => void
+}
+
+export interface HudSnapshot {
+  status: 'ready' | 'running' | 'gameover'
+  score: number
+  bestScore: number
+  wave: number
+  hp: number
+  maxHp: number
+  blightsRemaining: number
+  purifiedTotal: number
+  combo: number
+  fps: number
+  dashReady: boolean
 }
 
 export interface GrassBlade {
@@ -8,9 +40,16 @@ export interface GrassBlade {
   z: number
   height: number
   phase: number
+  /** 0..1 random tint / variation */
+  tone: number
   bendX: number
   bendZ: number
+  /** Seconds left of "cut" state (blade is short and regrows). */
   cutTimer: number
+  /** 0..1 visibility factor: 0 inside cleared patches (shrines, rocks, trees). */
+  clear: number
+  /** Obstacle version this blade's `clear` was computed for. */
+  clearVersion: number
 }
 
 export interface RockObstacle {
@@ -31,8 +70,8 @@ export interface LanternShrine {
 export interface MothWisp {
   id: number
   x: number
-  z: number
   y: number
+  z: number
   vx: number
   vz: number
   phase: number
@@ -46,6 +85,7 @@ export interface BlightCluster {
   hp: number
   maxHp: number
   purified: boolean
+  purifyTime: number
   hitFlash: number
   spawnCooldown: number
   seed: number
@@ -77,19 +117,29 @@ export interface AsciiParticle {
   char: string
   color: string
   glow: boolean
+  /** Glyph height in world units. */
+  size: number
+  /** Gravity multiplier (petals float, sparks fall). */
+  grav: number
 }
 
 export interface SlashTrailPoint {
-  x: number
-  y: number
-  z: number
+  /** Blade tip */
+  tx: number
+  ty: number
+  tz: number
+  /** Point on the blade closer to the hand (gives the ribbon its width) */
+  ix: number
+  iy: number
+  iz: number
   age: number
 }
 
-export interface RibbonNode {
+export interface DashGhost {
   x: number
-  y: number
   z: number
+  yaw: number
+  age: number
 }
 
 export interface PlayerAttack {
@@ -110,47 +160,23 @@ export interface PlayerRig {
   yaw: number
   stridePhase: number
   speedNorm: number
+  /** Smoothed forward lean (0..~0.4) */
+  lean: number
   dashTimer: number
   dashCooldown: number
+  ghostTimer: number
   invulnTimer: number
   hp: number
   maxHp: number
-  comboStep: 0 | 1 | 2
+  comboStep: number
   comboWindow: number
-  attackBuffered: boolean
+  /** Seconds the last attack press stays buffered. */
+  attackBuffer: number
   attack: PlayerAttack | null
   hatTail: RibbonNode[]
+  scarfTail: RibbonNode[]
   obiTail: RibbonNode[]
   footsteps: Array<{ x: number; z: number; age: number }>
   slashTrail: SlashTrailPoint[]
-}
-
-export interface InputState {
-  moveX: number
-  moveZ: number
-  aimAngle: number | null
-  attackPressed: boolean
-  dashPressed: boolean
-}
-
-export interface HudSnapshot {
-  status: 'ready' | 'running' | 'gameover'
-  score: number
-  bestScore: number
-  wave: number
-  hp: number
-  maxHp: number
-  blightsRemaining: number
-  purifiedTotal: number
-  combo: number
-  fps: number
-  dashReady: boolean
-}
-
-export interface GameAudioCallbacks {
-  onSlash?: (comboIndex: number) => void
-  onDash?: () => void
-  onHit?: (purified: boolean) => void
-  onWisp?: () => void
-  onHurt?: () => void
+  ghosts: DashGhost[]
 }

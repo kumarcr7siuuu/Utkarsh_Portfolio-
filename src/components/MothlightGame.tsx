@@ -5,6 +5,7 @@ import {
   createMothlightWorld,
   getHudSnapshot,
   renderMothlightFrame,
+  screenToGround,
   stepMothlightWorld,
   type MothlightWorld,
 } from '@/lib/mothlightEngine'
@@ -289,15 +290,14 @@ export function MothlightGame({
     const rect = canvas.getBoundingClientRect()
     const cx = e.clientX - rect.left
     const cy = e.clientY - rect.top
-    const scale = Math.max(28, Math.min(62, Math.min(rect.width, rect.height) / 11.2))
-    const w = worldRef.current
-    const playerScreenX = rect.width * 0.5 + (w.player.x - w.camX) * scale
-    const playerScreenY = rect.height * 0.56 + (w.player.z - w.camZ) * scale * 0.68
-    const dx = cx - playerScreenX
-    const dz = (cy - playerScreenY) / 0.68
-    const aimAngle = Math.atan2(dx, dz)
-
-    pendingAttackRef.current = { active: true, aimAngle }
+    const ground = screenToGround(worldRef.current, rect.width, rect.height, cx, cy)
+    if (ground) {
+      const w = worldRef.current
+      const aimAngle = Math.atan2(ground.x - w.player.x, ground.z - w.player.z)
+      pendingAttackRef.current = { active: true, aimAngle }
+    } else {
+      pendingAttackRef.current = { active: true, aimAngle: null }
+    }
   }
 
   return (
