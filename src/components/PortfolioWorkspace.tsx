@@ -144,6 +144,7 @@ export function PortfolioWorkspace() {
   const [isClosingDetail, setIsClosingDetail] = useState(false)
   const [isMobileClockOpen, setIsMobileClockOpen] = useState(false)
   const [isMobileInfoOpen, setIsMobileInfoOpen] = useState(false)
+  const [isPlaygroundRunning, setIsPlaygroundRunning] = useState(false)
   const [activeIndex, setActiveIndex] = useState(0)
   const [hoveredHeroIndex, setHoveredHeroIndex] = useState<number | null>(null)
   const [cursorMode, setCursorMode] = useState<CursorMode>('default')
@@ -304,6 +305,9 @@ export function PortfolioWorkspace() {
   const handleSelectNav = (tab: NavTab) => {
     setIsMobileClockOpen(false)
     setIsMobileInfoOpen(false)
+    if (tab !== 'playground') {
+      setIsPlaygroundRunning(false)
+    }
     if (tab !== 'work') {
       setIntroPhase('rest')
     }
@@ -384,7 +388,11 @@ export function PortfolioWorkspace() {
 
       <CustomCursor mode={effectiveCursorMode} />
 
-      <div className="flex h-full w-full flex-col gap-2 bg-[#121212] p-2 lg:flex-row lg:gap-2.5 lg:p-2.5">
+      <div
+        className={`flex h-full w-full flex-col gap-2 bg-[#121212] lg:flex-row lg:gap-2.5 lg:p-2.5 ${
+          activeNav === 'playground' ? 'p-0' : 'p-2'
+        }`}
+      >
         {/* LEFT PANEL (Desktop >=1024px split-screen; hidden on tablet/mobile) */}
         <aside
           className="relative hidden flex-col justify-between overflow-hidden rounded-xl px-6 py-6 lg:flex lg:h-full lg:w-[42%] lg:shrink-0 lg:px-8"
@@ -505,7 +513,9 @@ export function PortfolioWorkspace() {
 
         {/* RIGHT PANEL (Full-bleed viewport on mobile/tablet; 58% split-screen on desktop) */}
         <div
-          className={`relative h-full w-full flex-1 overflow-hidden rounded-xl transition-colors duration-350 ${
+          className={`relative h-full w-full flex-1 overflow-hidden transition-colors duration-350 lg:rounded-xl ${
+            activeNav === 'playground' ? 'rounded-none' : 'rounded-xl'
+          } ${
             mobileSurfaceInverted
               ? 'bg-[#F7F5F0] text-[#141414] lg:bg-[#000000] lg:text-[#F3EAD3]'
               : 'bg-[#000000] text-[#F3EAD3]'
@@ -618,19 +628,19 @@ export function PortfolioWorkspace() {
             {/* PLAYGROUND TAB */}
             {activeNav === 'playground' && (
               <motion.div
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.35, ease: TRANSITION_EASE }}
-                className="flex h-full w-full flex-col px-3 pt-3 pb-24 sm:px-5 sm:pt-4 lg:px-6 lg:pt-[76px] lg:pb-5"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.3, ease: TRANSITION_EASE }}
+                className="flex h-full w-full flex-col p-0 lg:px-6 lg:pt-[76px] lg:pb-5"
               >
-                <div className="mb-2.5 flex items-center justify-between gap-4 px-1">
+                <div className="mb-2.5 hidden items-center justify-between gap-4 px-1 lg:flex">
                   <div className="flex items-center gap-2">
                     <span className="inline-block h-1.5 w-1.5 bg-[#FF4D00]" />
                     <span className="font-sans text-[11px] font-bold tracking-[0.1em] uppercase opacity-60">
                       PLAYGROUND · MOTHLIGHT ASCII
                     </span>
                   </div>
-                  <span className="hidden font-sans text-[10px] font-bold tracking-[0.08em] uppercase opacity-45 sm:inline">
+                  <span className="font-sans text-[10px] font-bold tracking-[0.08em] uppercase opacity-45">
                     WASD · CLICK/J · SPACE · TOUCH JOYSTICK
                   </span>
                 </div>
@@ -640,6 +650,9 @@ export function PortfolioWorkspace() {
                     soundEnabled={soundEnabled}
                     onInteractiveHover={(hovering) =>
                       setCursorMode(hovering ? 'focus' : 'default')
+                    }
+                    onStatusChange={(status) =>
+                      setIsPlaygroundRunning(status === 'running')
                     }
                   />
                 </div>
@@ -699,8 +712,8 @@ export function PortfolioWorkspace() {
         visible={isMetadataVisible}
       />
 
-      {/* Mobile & Tablet Floating Bottom Pill Dock (<1024px when not in case study detail) */}
-      {!isDetailActive && (
+      {/* Mobile & Tablet Floating Bottom Pill Dock (<1024px when not in case study detail or active full-screen game) */}
+      {!isDetailActive && !(activeNav === 'playground' && isPlaygroundRunning) && (
         <MobileDock
           activeNav={activeNav}
           onSelectNav={handleSelectNav}

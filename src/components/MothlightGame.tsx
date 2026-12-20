@@ -12,9 +12,13 @@ import {
 import type { GameAudioCallbacks, HudSnapshot } from '@/lib/mothlightTypes'
 import { VirtualJoystick, type StickVector } from './VirtualJoystick'
 
+const PILL_ACTION_BTN_CLASS =
+  'pointer-events-auto inline-flex cursor-pointer items-center gap-2.5 rounded-full border border-white/25 bg-white/10 px-7 py-3 font-sans text-xs font-bold tracking-[0.14em] text-white uppercase shadow-[0_8px_32px_rgba(0,0,0,0.45)] backdrop-blur-md transition-all duration-200 hover:scale-[1.03] hover:border-white/45 hover:bg-white/18 active:scale-[0.98]'
+
 interface MothlightGameProps {
   soundEnabled?: boolean
   onInteractiveHover?: (hovering: boolean) => void
+  onStatusChange?: (status: HudSnapshot['status']) => void
 }
 
 function playSynthTone(
@@ -59,6 +63,7 @@ function playSynthTone(
 export function MothlightGame({
   soundEnabled = false,
   onInteractiveHover,
+  onStatusChange,
 }: MothlightGameProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
@@ -77,7 +82,51 @@ export function MothlightGame({
   soundRef.current = soundEnabled
 
   const [showJoystick, setShowJoystick] = useState(false)
+  const [isNativeFullscreen, setIsNativeFullscreen] = useState(false)
+  const [isExpandedFallback, setIsExpandedFallback] = useState(false)
   const [hud, setHud] = useState<HudSnapshot>(() => getHudSnapshot(worldRef.current, 60))
+
+  const isFullscreen = isNativeFullscreen || isExpandedFallback
+
+  useEffect(() => {
+    onStatusChange?.(hud.status)
+  }, [hud.status, onStatusChange])
+
+  useEffect(() => {
+    const onFsChange = () => {
+      setIsNativeFullscreen(document.fullscreenElement === containerRef.current)
+    }
+    document.addEventListener('fullscreenchange', onFsChange)
+    return () => document.removeEventListener('fullscreenchange', onFsChange)
+  }, [])
+
+  const toggleFullscreen = useCallback(async () => {
+    const el = containerRef.current
+    if (!el) return
+
+    if (document.fullscreenElement === el) {
+      await document.exitFullscreen().catch(() => {})
+      return
+    }
+    if (isExpandedFallback) {
+      setIsExpandedFallback(false)
+      return
+    }
+
+    try {
+      await el.requestFullscreen()
+    } catch {
+      setIsExpandedFallback(true)
+    }
+  }, [isExpandedFallback])
+
+  const exitToReady = useCallback(() => {
+    const best = Math.max(worldRef.current.bestScore, worldRef.current.score)
+    const nextWorld = createMothlightWorld(best)
+    nextWorld.status = 'ready'
+    worldRef.current = nextWorld
+    setHud(getHudSnapshot(nextWorld, 60))
+  }, [])
 
   // Auto-enable virtual joystick on coarse-pointer / touch screens
   useEffect(() => {
@@ -144,6 +193,11 @@ export function MothlightGame({
 
       keysRef.current.add(code)
 
+      if (code === 'Escape' && isExpandedFallback) {
+        setIsExpandedFallback(false)
+        return
+      }
+
       if (worldRef.current.status !== 'running') {
         if (code === 'Enter' || code === 'Space') {
           e.preventDefault()
@@ -180,7 +234,7 @@ export function MothlightGame({
       window.removeEventListener('keyup', onKeyUp)
       window.removeEventListener('blur', onBlur)
     }
-  }, [startOrRestart])
+  }, [startOrRestart, isExpandedFallback])
 
   // Main 60fps simulation & Retina canvas loop
   useEffect(() => {
@@ -300,10 +354,17 @@ export function MothlightGame({
     }
   }
 
+  const hpPct =
+    hud.maxHp > 0 ? Math.max(0, Math.min(100, (hud.hp / hud.maxHp) * 100)) : 0
+
   return (
     <div
       ref={containerRef}
-      className="relative h-full w-full overflow-hidden rounded-lg border border-white/15 bg-[#03060a] select-none"
+      className={
+        isFullscreen
+          ? 'fixed inset-0 z-50 h-dvh w-screen overflow-hidden bg-[#03060a] select-none'
+          : 'relative h-full w-full overflow-hidden rounded-none border-0 bg-[#03060a] select-none lg:rounded-lg lg:border lg:border-white/15'
+      }
     >
       <canvas
         ref={canvasRef}
@@ -339,20 +400,23 @@ export function MothlightGame({
             W{String(hud.wave).padStart(2, '0')}
           </span>
 
-          {/* Health Pips */}
-          <div className="flex items-center gap-1" aria-label={`Health ${hud.hp} of ${hud.maxHp}`}>
-            {Array.from({ length: hud.maxHp }, (_, i) => (
-              <span
-                key={i}
-                className={`h-2 w-2.5 transition-colors ${
-                  i < hud.hp ? 'bg-[#FF4D00]' : 'bg-white/15'
-                }`}
-              />
-            ))}
+          {/* Progressive Health Bar */}
+          <div
+            role="progressbar"
+            aria-label={`Health ${hud.hp} of ${hud.maxHp}`}
+            aria-valuemin={0}
+            aria-valuemax={hud.maxHp}
+            aria-valuenow={hud.hp}
+            className="relative h-1.5 w-20 overflow-hidden rounded-full bg-white/15 sm:w-24"
+          >
+            <div
+              className="h-full rounded-full bg-[#FF4D00] shadow-[0_0_8px_rgba(255,77,0,0.65)] transition-[width] duration-300 ease-out"
+              style={{ width: `${hpPct}%` }}
+            />
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 sm:gap-3">
           {hud.combo > 1 && (
             <span className="font-sans text-[10px] font-bold tracking-[0.1em] text-[#8ee6ff] uppercase">
               {hud.combo}X
@@ -390,6 +454,51 @@ export function MothlightGame({
           >
             JOYSTICK {showJoystick ? 'ON' : 'OFF'}
           </button>
+
+          {/* Mobile exit button during active full-screen run so dock can return */}
+          {hud.status === 'running' && (
+            <button
+              type="button"
+              onClick={exitToReady}
+              aria-label="Pause game and show navigation"
+              className="pointer-events-auto inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black/45 text-white/80 backdrop-blur-md transition-colors hover:text-white lg:hidden"
+            >
+              <svg width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                <path d="M2.5 2.5L9.5 9.5M9.5 2.5L2.5 9.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" />
+              </svg>
+            </button>
+          )}
+
+          {/* Fullscreen Toggle Icon (Desktop >=1024px) */}
+          <button
+            type="button"
+            onClick={() => void toggleFullscreen()}
+            onMouseEnter={() => onInteractiveHover?.(true)}
+            onMouseLeave={() => onInteractiveHover?.(false)}
+            aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+            title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
+            className="pointer-events-auto hidden h-6 w-6 cursor-pointer items-center justify-center rounded border border-white/20 bg-black/50 text-white/75 transition-colors hover:border-white/40 hover:text-white lg:inline-flex"
+          >
+            {isFullscreen ? (
+              <svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                <path
+                  d="M5 1.5V5H1.5M9 1.5V5H12.5M5 12.5V9H1.5M9 12.5V9H12.5"
+                  stroke="currentColor"
+                  strokeWidth="1.35"
+                  strokeLinecap="square"
+                />
+              </svg>
+            ) : (
+              <svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                <path
+                  d="M1.5 5V1.5H5M9 1.5H12.5V5M1.5 9V12.5H5M9 12.5H12.5V9"
+                  stroke="currentColor"
+                  strokeWidth="1.35"
+                  strokeLinecap="square"
+                />
+              </svg>
+            )}
+          </button>
         </div>
       </div>
 
@@ -419,82 +528,43 @@ export function MothlightGame({
         />
       )}
 
-      {/* Ready / Start Overlay */}
+      {/* Ready / Pill Start Button Overlay (blurred & transparent) */}
       {hud.status === 'ready' && (
-        <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/55 p-6 backdrop-blur-[2px]">
-          <div className="w-full max-w-sm border border-white/15 bg-[#06090e]/92 p-6 text-center shadow-2xl">
-            <span className="font-sans text-[10px] font-bold tracking-[0.16em] text-[#FF4D00] uppercase">
-              ASCII ACTION WORLD
-            </span>
-            <h2
-              className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl"
-              style={{
-                fontFamily: 'ui-monospace, "SF Mono", Consolas, monospace',
-              }}
-            >
-              MOTHLIGHT
-            </h2>
-            <p className="mt-3 font-sans text-xs leading-relaxed text-white/70">
-              Roam the swaying moonlight reeds, absorb cyan wisps, and purify
-              crimson blight trees with your 3-hit katana combo.
-            </p>
-
-            <div className="mt-5 grid grid-cols-3 gap-2 border-y border-white/10 py-3 text-[10px] font-bold tracking-[0.06em] text-white/75 uppercase">
-              <div>
-                <div className="text-[#8ee6ff]">MOVE</div>
-                <div className="mt-0.5 opacity-70">WASD / STICK</div>
-              </div>
-              <div>
-                <div className="text-[#8ee6ff]">SLASH</div>
-                <div className="mt-0.5 opacity-70">CLICK / J</div>
-              </div>
-              <div>
-                <div className="text-[#8ee6ff]">DASH</div>
-                <div className="mt-0.5 opacity-70">SPACE / BTN</div>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={startOrRestart}
-              onMouseEnter={() => onInteractiveHover?.(true)}
-              onMouseLeave={() => onInteractiveHover?.(false)}
-              className="mt-5 w-full cursor-pointer border border-[#FF4D00] bg-[#FF4D00] px-5 py-2.5 font-sans text-xs font-bold tracking-[0.12em] text-white uppercase transition-opacity hover:opacity-90"
-            >
-              ENTER WORLD ↗
-            </button>
-          </div>
+        <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center p-6">
+          <button
+            type="button"
+            onClick={startOrRestart}
+            onMouseEnter={() => onInteractiveHover?.(true)}
+            onMouseLeave={() => onInteractiveHover?.(false)}
+            className={PILL_ACTION_BTN_CLASS}
+          >
+            <span className="h-2 w-2 rounded-full bg-[#FF4D00] shadow-[0_0_8px_#FF4D00]" />
+            <span>START GAME</span>
+          </button>
         </div>
       )}
 
-      {/* Game Over Overlay */}
+      {/* Game Over / Score + Pill Play Again Button */}
       {hud.status === 'gameover' && (
-        <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/75 p-6 backdrop-blur-sm">
-          <div className="w-full max-w-xs border border-white/20 bg-[#070a0f]/95 p-6 text-center shadow-2xl">
-            <span className="font-sans text-[10px] font-bold tracking-[0.16em] text-[#FF4D00] uppercase">
-              LIGHT EXTINGUISHED
-            </span>
-            <h3
-              className="mt-2 text-2xl font-bold text-white"
-              style={{
-                fontFamily: 'ui-monospace, "SF Mono", Consolas, monospace',
-              }}
-            >
-              SCORE {hud.score}
-            </h3>
-            <p className="mt-2 font-sans text-[11px] tracking-[0.06em] text-white/60 uppercase">
-              WAVE {hud.wave} · PURIFIED {hud.purifiedTotal} · BEST {hud.bestScore}
-            </p>
-            <button
-              type="button"
-              onClick={startOrRestart}
-              onMouseEnter={() => onInteractiveHover?.(true)}
-              onMouseLeave={() => onInteractiveHover?.(false)}
-              className="mt-5 w-full cursor-pointer border border-white bg-white px-5 py-2.5 font-sans text-xs font-bold tracking-[0.12em] text-black uppercase transition-opacity hover:opacity-85"
-            >
-              PLAY AGAIN
-            </button>
-          </div>
+        <div className="pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 p-6">
+          <span
+            className="text-xl font-bold tracking-[0.12em] text-white uppercase drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)] sm:text-2xl"
+            style={{
+              fontFamily: 'ui-monospace, "SF Mono", Consolas, monospace',
+            }}
+          >
+            SCORE {hud.score}
+          </span>
+          <button
+            type="button"
+            onClick={startOrRestart}
+            onMouseEnter={() => onInteractiveHover?.(true)}
+            onMouseLeave={() => onInteractiveHover?.(false)}
+            className={PILL_ACTION_BTN_CLASS}
+          >
+            <span className="h-2 w-2 rounded-full bg-[#FF4D00] shadow-[0_0_8px_#FF4D00]" />
+            <span>PLAY AGAIN</span>
+          </button>
         </div>
       )}
     </div>
