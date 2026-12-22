@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { headers } from 'next/headers'
+import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
 
 export const metadata: Metadata = {
@@ -23,6 +24,7 @@ export default async function RootLayout({
     <html lang="en" data-csp-nonce={nonce ? 'active' : undefined}>
       <body className="bg-[#121212] font-sans font-bold text-[#FFFFFF] antialiased selection:bg-[#FF4D00] selection:text-[#FFFFFF]">
         {children}
+        <Analytics />
       </body>
     </html>
   )

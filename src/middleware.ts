@@ -223,7 +223,7 @@ export const config = {
      */
     {
       source:
-        '/((?!_next/static|_next/image|favicon\\.svg|icons\\.svg|logo\\.svg|images/).*)',
+        '/((?!_next/static|_next/image|_vercel|favicon\\.svg|icons\\.svg|logo\\.svg|images/).*)',
       missing: [
         { type: 'header', key: 'next-router-prefetch' },
         { type: 'header', key: 'purpose', value: 'prefetch' },
