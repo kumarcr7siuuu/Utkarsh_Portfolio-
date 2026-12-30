@@ -18,7 +18,7 @@ const PILL_ACTION_BTN_CLASS =
 interface MothlightGameProps {
   soundEnabled?: boolean
   onInteractiveHover?: (hovering: boolean) => void
-  onStatusChange?: (status: HudSnapshot['status']) => void
+  onExit?: () => void
 }
 
 function playSynthTone(
@@ -63,7 +63,7 @@ function playSynthTone(
 export function MothlightGame({
   soundEnabled = false,
   onInteractiveHover,
-  onStatusChange,
+  onExit,
 }: MothlightGameProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
@@ -81,16 +81,13 @@ export function MothlightGame({
   const soundRef = useRef(soundEnabled)
   soundRef.current = soundEnabled
 
+  const [isTouchViewport, setIsTouchViewport] = useState(false)
   const [showJoystick, setShowJoystick] = useState(false)
   const [isNativeFullscreen, setIsNativeFullscreen] = useState(false)
   const [isExpandedFallback, setIsExpandedFallback] = useState(false)
   const [hud, setHud] = useState<HudSnapshot>(() => getHudSnapshot(worldRef.current, 60))
 
   const isFullscreen = isNativeFullscreen || isExpandedFallback
-
-  useEffect(() => {
-    onStatusChange?.(hud.status)
-  }, [hud.status, onStatusChange])
 
   useEffect(() => {
     const onFsChange = () => {
@@ -120,21 +117,12 @@ export function MothlightGame({
     }
   }, [isExpandedFallback])
 
-  const exitToReady = useCallback(() => {
-    const best = Math.max(worldRef.current.bestScore, worldRef.current.score)
-    const nextWorld = createMothlightWorld(best)
-    nextWorld.status = 'ready'
-    worldRef.current = nextWorld
-    setHud(getHudSnapshot(nextWorld, 60))
-  }, [])
-
-  // Auto-enable virtual joystick on coarse-pointer / touch screens
+  // Auto-enable virtual joystick only on actual coarse-pointer / non-hover touch devices (not laptops)
   useEffect(() => {
-    const media = window.matchMedia('(pointer: coarse)')
+    const media = window.matchMedia('(hover: none) and (pointer: coarse)')
     const syncTouch = () => {
-      if (media.matches || navigator.maxTouchPoints > 0) {
-        setShowJoystick(true)
-      }
+      setIsTouchViewport(media.matches)
+      setShowJoystick(media.matches)
     }
     syncTouch()
     media.addEventListener('change', syncTouch)
@@ -363,7 +351,7 @@ export function MothlightGame({
       className={
         isFullscreen
           ? 'fixed inset-0 z-50 h-dvh w-screen overflow-hidden bg-[#03060a] select-none'
-          : 'relative h-full w-full overflow-hidden rounded-none border-0 bg-[#03060a] select-none lg:rounded-lg lg:border lg:border-white/15'
+          : 'relative h-full w-full overflow-hidden bg-[#03060a] select-none'
       }
     >
       <canvas
@@ -375,44 +363,55 @@ export function MothlightGame({
         className="block h-full w-full cursor-crosshair touch-none"
       />
 
-      {/* Minimal Top Telemetry Strip (inspired by mothlight / rig.js HUD) */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-wrap items-center justify-between gap-2 bg-gradient-to-b from-black/85 via-black/45 to-transparent px-3.5 py-3 sm:px-5">
+      {/* Minimal Top HUD Strip */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-wrap items-center justify-between gap-2 px-4 py-3.5 sm:px-5">
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1.5">
-            <span
-              className={`h-2 w-2 rounded-full ${
-                hud.status === 'running'
-                  ? 'bg-[#38d399] shadow-[0_0_8px_#38d399]'
-                  : 'bg-[#FF4D00]'
-              }`}
-            />
-            <span
-              className="text-xs font-bold tracking-[0.06em] text-[#e6f1f8]"
-              style={{
-                fontFamily: 'ui-monospace, "SF Mono", Consolas, monospace',
+          {onExit && (
+            <button
+              type="button"
+              onClick={() => {
+                if (isFullscreen) {
+                  void toggleFullscreen()
+                  return
+                }
+                onExit()
               }}
+              onMouseEnter={() => onInteractiveHover?.(true)}
+              onMouseLeave={() => onInteractiveHover?.(false)}
+              aria-label="Exit playground"
+              title="Close"
+              className="pointer-events-auto inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-white/20 bg-black/45 text-white/80 backdrop-blur-md transition-colors hover:border-white/45 hover:text-white"
             >
-              mothlight
+              <svg width="11" height="11" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                <path
+                  d="M3 3L11 11M11 3L3 11"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="square"
+                />
+              </svg>
+            </button>
+          )}
+
+          <div className="flex items-center gap-2.5">
+            <span className="font-sans text-[10px] font-bold tracking-[0.12em] text-white/75 uppercase drop-shadow-[0_1px_6px_rgba(0,0,0,0.85)]">
+              PLAYER HEALTH
             </span>
-          </div>
 
-          <span className="text-[10px] font-bold tracking-[0.12em] text-white/45 uppercase">
-            W{String(hud.wave).padStart(2, '0')}
-          </span>
-
-          {/* Progressive Health Bar */}
-          <div
-            role="progressbar"
-            aria-label={`Health ${hud.hp} of ${hud.maxHp}`}
-            aria-valuemin={0}
-            aria-valuemax={hud.maxHp}
-            aria-valuenow={hud.hp}
-            className="relative h-1.5 w-20 overflow-hidden rounded-full bg-white/15 sm:w-24"
-          >
+            {/* Progressive Health Bar */}
             <div
-              className="h-full rounded-full bg-[#FF4D00] shadow-[0_0_8px_rgba(255,77,0,0.65)] transition-[width] duration-300 ease-out"
-              style={{ width: `${hpPct}%` }}
-            />
+              role="progressbar"
+              aria-label={`Player Health ${hud.hp} of ${hud.maxHp}`}
+              aria-valuemin={0}
+              aria-valuemax={hud.maxHp}
+              aria-valuenow={hud.hp}
+              className="relative h-1.5 w-20 overflow-hidden rounded-full bg-white/15 sm:w-28"
+            >
+              <div
+                className="h-full rounded-full bg-[#FF4D00] shadow-[0_0_8px_rgba(255,77,0,0.65)] transition-[width] duration-300 ease-out"
+                style={{ width: `${hpPct}%` }}
+              />
+            </div>
           </div>
         </div>
 
@@ -423,6 +422,10 @@ export function MothlightGame({
             </span>
           )}
 
+          <span className="text-[10px] font-bold tracking-[0.12em] text-white/55 uppercase">
+            W{String(hud.wave).padStart(2, '0')}
+          </span>
+
           <span
             className="text-[11px] font-bold tracking-[0.08em] text-[#d8e8f2] tabular-nums"
             style={{
@@ -432,40 +435,17 @@ export function MothlightGame({
             {String(hud.score).padStart(4, '0')}
           </span>
 
-          <span
-            className="hidden text-[10px] text-[#38d399] tabular-nums sm:inline"
-            style={{
-              fontFamily: 'ui-monospace, "SF Mono", Consolas, monospace',
-            }}
-          >
-            {hud.fps} fps
-          </span>
-
-          <button
-            type="button"
-            onClick={() => setShowJoystick((prev) => !prev)}
-            onMouseEnter={() => onInteractiveHover?.(true)}
-            onMouseLeave={() => onInteractiveHover?.(false)}
-            className={`pointer-events-auto cursor-pointer border px-2 py-0.5 font-sans text-[10px] font-bold tracking-[0.08em] uppercase transition-colors ${
-              showJoystick
-                ? 'border-[#FF4D00] bg-[#FF4D00]/20 text-white'
-                : 'border-white/20 bg-black/50 text-white/65 hover:text-white'
-            }`}
-          >
-            JOYSTICK {showJoystick ? 'ON' : 'OFF'}
-          </button>
-
-          {/* Mobile exit button during active full-screen run so dock can return */}
-          {hud.status === 'running' && (
+          {isTouchViewport && (
             <button
               type="button"
-              onClick={exitToReady}
-              aria-label="Pause game and show navigation"
-              className="pointer-events-auto inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black/45 text-white/80 backdrop-blur-md transition-colors hover:text-white lg:hidden"
+              onClick={() => setShowJoystick((prev) => !prev)}
+              className={`pointer-events-auto cursor-pointer border px-2 py-0.5 font-sans text-[10px] font-bold tracking-[0.08em] uppercase transition-colors lg:hidden ${
+                showJoystick
+                  ? 'border-[#FF4D00] bg-[#FF4D00]/20 text-white'
+                  : 'border-white/20 bg-black/50 text-white/65 hover:text-white'
+              }`}
             >
-              <svg width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                <path d="M2.5 2.5L9.5 9.5M9.5 2.5L2.5 9.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" />
-              </svg>
+              JOYSTICK {showJoystick ? 'ON' : 'OFF'}
             </button>
           )}
 
@@ -477,7 +457,7 @@ export function MothlightGame({
             onMouseLeave={() => onInteractiveHover?.(false)}
             aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
             title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
-            className="pointer-events-auto hidden h-6 w-6 cursor-pointer items-center justify-center rounded border border-white/20 bg-black/50 text-white/75 transition-colors hover:border-white/40 hover:text-white lg:inline-flex"
+            className="pointer-events-auto hidden h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-white/20 bg-black/45 text-white/75 backdrop-blur-md transition-colors hover:border-white/45 hover:text-white lg:inline-flex"
           >
             {isFullscreen ? (
               <svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true">
@@ -504,7 +484,7 @@ export function MothlightGame({
 
       {/* Blight Objective Pill */}
       {hud.status === 'running' && (
-        <div className="pointer-events-none absolute top-11 left-3.5 z-10 flex items-center gap-2 sm:left-5">
+        <div className="pointer-events-none absolute top-12 left-4 z-10 flex items-center gap-2 sm:left-5">
           <span className="h-1.5 w-1.5 rounded-full bg-[#ff4d2e]" />
           <span className="font-sans text-[10px] font-bold tracking-[0.1em] text-white/60 uppercase">
             BLIGHT LEFT: {hud.blightsRemaining} · PURIFIED: {hud.purifiedTotal}
@@ -513,7 +493,7 @@ export function MothlightGame({
       )}
 
       {/* Virtual Joystick & Mobile Touch Controls */}
-      {showJoystick && hud.status === 'running' && (
+      {isTouchViewport && showJoystick && hud.status === 'running' && (
         <VirtualJoystick
           onMove={(vec) => {
             stickRef.current = vec

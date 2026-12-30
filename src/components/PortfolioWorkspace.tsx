@@ -144,7 +144,6 @@ export function PortfolioWorkspace() {
   const [isClosingDetail, setIsClosingDetail] = useState(false)
   const [isMobileClockOpen, setIsMobileClockOpen] = useState(false)
   const [isMobileInfoOpen, setIsMobileInfoOpen] = useState(false)
-  const [isPlaygroundRunning, setIsPlaygroundRunning] = useState(false)
   const [activeIndex, setActiveIndex] = useState(0)
   const [hoveredHeroIndex, setHoveredHeroIndex] = useState<number | null>(null)
   const [cursorMode, setCursorMode] = useState<CursorMode>('default')
@@ -305,9 +304,6 @@ export function PortfolioWorkspace() {
   const handleSelectNav = (tab: NavTab) => {
     setIsMobileClockOpen(false)
     setIsMobileInfoOpen(false)
-    if (tab !== 'playground') {
-      setIsPlaygroundRunning(false)
-    }
     if (tab !== 'work') {
       setIntroPhase('rest')
     }
@@ -533,45 +529,47 @@ export function PortfolioWorkspace() {
                   : 'overflow-x-hidden overflow-y-auto'
             }`}
           >
-            {/* Desktop Sticky Top Navbar (hidden on mobile/tablet where MobileDock handles navigation) */}
-            <header
-              className={`sticky top-0 z-30 -mb-[68px] hidden h-[68px] items-center justify-between px-6 md:px-10 lg:flex ${
-                isDetailActive
-                  ? 'mix-blend-difference'
-                  : 'bg-gradient-to-b from-[#000000]/75 via-[#000000]/30 to-transparent backdrop-blur-[2px]'
-              }`}
-            >
-              <nav
-                aria-label="Primary"
-                className="flex items-center gap-6 font-sans text-[11px] font-bold tracking-[0.1em] uppercase"
-              >
-                {(['work', 'about', 'playground'] as const).map((tab) => {
-                  const isActive = activeNav === tab
-                  return (
-                    <button
-                      key={tab}
-                      type="button"
-                      onClick={() => handleSelectNav(tab)}
-                      className={`cursor-pointer uppercase transition-opacity duration-200 ${
-                        isDetailActive ? 'text-[#FFFFFF]' : 'text-[#F3EAD3]'
-                      } ${isActive ? 'opacity-100' : 'opacity-50 hover:opacity-100'}`}
-                    >
-                      <RollButtonText text={tab.toUpperCase()} />
-                    </button>
-                  )
-                })}
-              </nav>
-
-              <a
-                href={sanitizeHref('mailto:kumarrutkarsh@gmail.com', false)}
-                referrerPolicy="no-referrer"
-                className={`cursor-pointer font-sans text-[11px] font-bold tracking-[0.08em] uppercase transition-opacity duration-200 hover:opacity-85 ${
-                  isDetailActive ? 'text-[#FFFFFF]' : 'text-[#F3EAD3]'
+            {/* Desktop Sticky Top Navbar (hidden on mobile/tablet and hidden when Playground stretches full container) */}
+            {activeNav !== 'playground' && (
+              <header
+                className={`sticky top-0 z-30 -mb-[68px] hidden h-[68px] items-center justify-between px-6 md:px-10 lg:flex ${
+                  isDetailActive
+                    ? 'mix-blend-difference'
+                    : 'bg-gradient-to-b from-[#000000]/75 via-[#000000]/30 to-transparent backdrop-blur-[2px]'
                 }`}
               >
-                <RollButtonText text="KUMARRUTKARSH@GMAIL.COM ↗" />
-              </a>
-            </header>
+                <nav
+                  aria-label="Primary"
+                  className="flex items-center gap-6 font-sans text-[11px] font-bold tracking-[0.1em] uppercase"
+                >
+                  {(['work', 'about', 'playground'] as const).map((tab) => {
+                    const isActive = activeNav === tab
+                    return (
+                      <button
+                        key={tab}
+                        type="button"
+                        onClick={() => handleSelectNav(tab)}
+                        className={`cursor-pointer uppercase transition-opacity duration-200 ${
+                          isDetailActive ? 'text-[#FFFFFF]' : 'text-[#F3EAD3]'
+                        } ${isActive ? 'opacity-100' : 'opacity-50 hover:opacity-100'}`}
+                      >
+                        <RollButtonText text={tab.toUpperCase()} />
+                      </button>
+                    )
+                  })}
+                </nav>
+
+                <a
+                  href={sanitizeHref('mailto:kumarrutkarsh@gmail.com', false)}
+                  referrerPolicy="no-referrer"
+                  className={`cursor-pointer font-sans text-[11px] font-bold tracking-[0.08em] uppercase transition-opacity duration-200 hover:opacity-85 ${
+                    isDetailActive ? 'text-[#FFFFFF]' : 'text-[#F3EAD3]'
+                  }`}
+                >
+                  <RollButtonText text="KUMARRUTKARSH@GMAIL.COM ↗" />
+                </a>
+              </header>
+            )}
 
             {/* WORK TAB: Hero Project Feed OR Case Study Gallery */}
             {activeNav === 'work' && (
@@ -625,37 +623,21 @@ export function PortfolioWorkspace() {
               />
             )}
 
-            {/* PLAYGROUND TAB */}
+            {/* PLAYGROUND TAB (stretched across the full right container) */}
             {activeNav === 'playground' && (
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.3, ease: TRANSITION_EASE }}
-                className="flex h-full w-full flex-col p-0 lg:px-6 lg:pt-[76px] lg:pb-5"
+                className="h-full w-full p-0"
               >
-                <div className="mb-2.5 hidden items-center justify-between gap-4 px-1 lg:flex">
-                  <div className="flex items-center gap-2">
-                    <span className="inline-block h-1.5 w-1.5 bg-[#FF4D00]" />
-                    <span className="font-sans text-[11px] font-bold tracking-[0.1em] uppercase opacity-60">
-                      PLAYGROUND · MOTHLIGHT ASCII
-                    </span>
-                  </div>
-                  <span className="font-sans text-[10px] font-bold tracking-[0.08em] uppercase opacity-45">
-                    WASD · CLICK/J · SPACE · TOUCH JOYSTICK
-                  </span>
-                </div>
-
-                <div className="min-h-0 flex-1">
-                  <MothlightGame
-                    soundEnabled={soundEnabled}
-                    onInteractiveHover={(hovering) =>
-                      setCursorMode(hovering ? 'focus' : 'default')
-                    }
-                    onStatusChange={(status) =>
-                      setIsPlaygroundRunning(status === 'running')
-                    }
-                  />
-                </div>
+                <MothlightGame
+                  soundEnabled={soundEnabled}
+                  onInteractiveHover={(hovering) =>
+                    setCursorMode(hovering ? 'focus' : 'default')
+                  }
+                  onExit={() => handleSelectNav('work')}
+                />
               </motion.div>
             )}
           </section>
@@ -712,8 +694,8 @@ export function PortfolioWorkspace() {
         visible={isMetadataVisible}
       />
 
-      {/* Mobile & Tablet Floating Bottom Pill Dock (<1024px when not in case study detail or active full-screen game) */}
-      {!isDetailActive && !(activeNav === 'playground' && isPlaygroundRunning) && (
+      {/* Mobile & Tablet Floating Bottom Pill Dock (<1024px when not in case study detail or playground) */}
+      {!isDetailActive && activeNav !== 'playground' && (
         <MobileDock
           activeNav={activeNav}
           onSelectNav={handleSelectNav}
