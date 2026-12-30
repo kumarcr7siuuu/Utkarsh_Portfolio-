@@ -17,6 +17,7 @@ export interface GalleryItem {
     accentText: string
     image?: string
     imageAlt?: string
+    imageClassName?: string
     aspect?: 'square' | 'portrait' | 'landscape'
     swatches?: PaletteSwatch[]
     variant?:
@@ -376,6 +377,8 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
             accentText: '#FFFFFF',
             aspect: 'portrait',
             image: '/images/ekhata/shop-ledger.jpg',
+            imageClassName:
+              'origin-[20%_20%] scale-[1.18] group-hover:scale-[1.21]',
             imageAlt:
               'Hand holding smartphone displaying e Khata Shop customer ledger list with search, filter, sort, and voice entry mic',
           },
@@ -387,6 +390,8 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
             accentText: '#FFFFFF',
             aspect: 'portrait',
             image: '/images/ekhata/transaction-detail.jpg',
+            imageClassName:
+              'origin-[20%_20%] scale-[1.18] group-hover:scale-[1.21]',
             imageAlt:
               'Close-up smartphone view of e Khata Rajeev Jadugar transaction screen showing 8000 Gave, 8125 to Receive, 2.5% interest, and bill attachment',
           },
@@ -404,6 +409,8 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
             accentText: '#FFFFFF',
             aspect: 'portrait',
             image: '/images/ekhata/transaction-widget.jpg',
+            imageClassName:
+              'origin-[20%_20%] scale-[1.18] group-hover:scale-[1.21]',
             imageAlt:
               'Floating e Khata Shop Transaction glass card over botanical motion-blur backdrop showing Rajeev Jadugar credit balance',
           },

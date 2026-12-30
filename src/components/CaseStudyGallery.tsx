@@ -324,7 +324,9 @@ export function CaseStudyGallery({
                     <img
                       src={card.image}
                       alt={card.imageAlt ?? card.title}
-                      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
+                      className={`h-full w-full object-cover transition-transform duration-700 ease-out ${
+                        card.imageClassName ?? 'group-hover:scale-[1.02]'
+                      }`}
                     />
                   </div>
                 )
