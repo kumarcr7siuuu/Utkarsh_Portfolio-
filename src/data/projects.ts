@@ -47,196 +47,8 @@ export interface PortfolioProject {
 
 export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
   {
-    id: 'kisaanyug',
-    index: '01',
-    title: 'KisaanYug',
-    category: 'Mobile Application',
-    year: '2025',
-    client: 'KisaanYug',
-    industry: 'Agritech, Rural Commerce',
-    info: 'KisaanYug is a bilingual mobile companion built for modern Indian farmers. Designed for effortless clarity in Hindi and English, it unifies crop advisory, mandi price tracking, and direct farm-input ordering inside an accessible, sun-legible interface.',
-    themeBg: '#E6F2EA',
-    themeText: '#111111',
-    coverImage: '/images/kisaanyug/splash.jpg',
-    coverAlt:
-      'KisaanYug emerald and lime gradient splash screen featuring the KisaanYug wordmark',
-    gallery: [
-      {
-        id: 'kisaanyug-bento-system',
-        layout: 'bento',
-        cards: [
-          {
-            id: 'kisaanyug-palette',
-            eyebrow: '01 / COLOR SYSTEM',
-            title: 'Agritech Tokens',
-            accentBg: '#12291C',
-            accentText: '#FFFFFF',
-            variant: 'palette',
-            swatches: [
-              {
-                name: 'EMERALD',
-                hex: '#189C4B',
-                bg: '#166534',
-                text: '#FFFFFF',
-              },
-              {
-                name: 'LEAF LIME',
-                hex: '#79C942',
-                bg: '#22C55E',
-                text: '#0F1A12',
-              },
-              {
-                name: 'SKY ACTION',
-                hex: '#2F80ED',
-                bg: '#2F80ED',
-                text: '#FFFFFF',
-              },
-            ],
-          },
-          {
-            id: 'kisaanyug-typography',
-            eyebrow: '02 / TYPOGRAPHY',
-            title: 'KisaanYug',
-            subtitle: 'BILINGUAL TYPE SYSTEM',
-            accentBg: '#161616',
-            accentText: '#FFFFFF',
-            variant: 'typography',
-          },
-        ],
-      },
-      {
-        id: 'kisaanyug-full-phone',
-        layout: 'full',
-        cards: [
-          {
-            id: 'kisaanyug-c-1',
-            eyebrow: '03 / BILINGUAL ONBOARDING',
-            title: 'Hindi & English Language Selection',
-            accentBg: '#050505',
-            accentText: '#FFFFFF',
-            aspect: 'landscape',
-            image: '/images/kisaanyug/nothing-phone.jpg',
-            imageAlt:
-              'Nothing Phone 1 mockup showing KisaanYug Hindi and English language selector screen alongside the Glyph rear hardware view',
-          },
-        ],
-      },
-      {
-        id: 'kisaanyug-full-billboard',
-        layout: 'full',
-        cards: [
-          {
-            id: 'kisaanyug-c-2',
-            eyebrow: '04 / OUT-OF-HOME CAMPAIGN',
-            title: 'Street-Level Brand Presence',
-            accentBg: '#0E120E',
-            accentText: '#FFFFFF',
-            aspect: 'landscape',
-            image: '/images/kisaanyug/billboards.jpg',
-            imageAlt:
-              'Sunlit outdoor street billboard showcasing the KisaanYug green gradient brand identity',
-          },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'e-khata',
-    index: '02',
-    title: 'e Khata',
-    category: 'Mobile Application',
-    year: '2025',
-    client: 'e Khata',
-    industry: 'Fintech, Bookkeeping',
-    info: 'e Khata is a bilingual digital ledger and credit-book app engineered for Indian shopkeepers and small businesses. Combining frosted dark-mode telemetry, instant customer credit tracking, and one-tap payment reminders in Hindi and English.',
-    themeBg: '#E4ECEB',
-    themeText: '#111111',
-    coverImage: '/images/ekhata/cover.jpg',
-    coverAlt:
-      'e Khata frosted dark teal and midnight gradient poster featuring the bilingual ई-Khata wordmark',
-    gallery: [
-      {
-        id: 'ekhata-bento-system',
-        layout: 'bento',
-        cards: [
-          {
-            id: 'ekhata-palette',
-            eyebrow: '01 / COLOR SYSTEM',
-            title: 'Ledger Tokens',
-            accentBg: '#064E46',
-            accentText: '#FFFFFF',
-            variant: 'palette',
-            swatches: [
-              {
-                name: 'DEEP TEAL',
-                hex: '#064E46',
-                bg: '#064E46',
-                text: '#FFFFFF',
-              },
-              {
-                name: 'MIDNIGHT',
-                hex: '#080E26',
-                bg: '#0B132B',
-                text: '#FFFFFF',
-              },
-              {
-                name: 'FROSTED WHITE',
-                hex: '#F2F5F4',
-                bg: '#E8EEEC',
-                text: '#111111',
-              },
-            ],
-          },
-          {
-            id: 'ekhata-typography',
-            eyebrow: '02 / TYPOGRAPHY',
-            title: 'e Khata',
-            subtitle: 'DEVANAGARI & LATIN TYPE',
-            accentBg: '#0B132B',
-            accentText: '#FFFFFF',
-            variant: 'typography',
-          },
-        ],
-      },
-      {
-        id: 'ekhata-full-garage',
-        layout: 'full',
-        cards: [
-          {
-            id: 'ekhata-c-1',
-            eyebrow: '03 / ARCHITECTURAL DISPLAY',
-            title: 'Large-Format Shutter Identity',
-            accentBg: '#121414',
-            accentText: '#FFFFFF',
-            aspect: 'landscape',
-            image: '/images/ekhata/garage-banner.jpg',
-            imageAlt:
-              'Minimalist white concrete storefront garage shutter displaying the e Khata frosted teal and navy brand graphic',
-          },
-        ],
-      },
-      {
-        id: 'ekhata-full-lightbox',
-        layout: 'full',
-        cards: [
-          {
-            id: 'ekhata-c-2',
-            eyebrow: '04 / ENVIRONMENTAL SIGNAGE',
-            title: 'Illuminated Lightbox Sign',
-            accentBg: '#141616',
-            accentText: '#FFFFFF',
-            aspect: 'landscape',
-            image: '/images/ekhata/lightbox-sign.jpg',
-            imageAlt:
-              'Square wall-mounted illuminated lightbox sign featuring the e Khata gradient brand identity on concrete facade',
-          },
-        ],
-      },
-    ],
-  },
-  {
     id: 'splitpal',
-    index: '03',
+    index: '01',
     title: 'Splitpal',
     category: 'Mobile Application',
     year: '2025',
@@ -395,6 +207,239 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
             image: '/images/splitpal/construction-banner.jpg',
             imageAlt:
               'Splitpal dark wave brand banner mounted on an outdoor urban fence',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'kisaanyug',
+    index: '02',
+    title: 'KisaanYug',
+    category: 'Mobile Application',
+    year: '2025',
+    client: 'KisaanYug',
+    industry: 'Agritech, Rural Commerce',
+    info: 'KisaanYug is a bilingual mobile companion built for modern Indian farmers. Designed for effortless clarity in Hindi and English, it unifies crop advisory, mandi price tracking, and direct farm-input ordering inside an accessible, sun-legible interface.',
+    themeBg: '#E6F2EA',
+    themeText: '#111111',
+    coverImage: '/images/kisaanyug/splash.jpg',
+    coverAlt:
+      'KisaanYug emerald and lime gradient splash screen featuring the KisaanYug wordmark',
+    gallery: [
+      {
+        id: 'kisaanyug-bento-system',
+        layout: 'bento',
+        cards: [
+          {
+            id: 'kisaanyug-palette',
+            eyebrow: '01 / COLOR SYSTEM',
+            title: 'Agritech Tokens',
+            accentBg: '#12291C',
+            accentText: '#FFFFFF',
+            variant: 'palette',
+            swatches: [
+              {
+                name: 'EMERALD',
+                hex: '#189C4B',
+                bg: '#166534',
+                text: '#FFFFFF',
+              },
+              {
+                name: 'LEAF LIME',
+                hex: '#79C942',
+                bg: '#22C55E',
+                text: '#0F1A12',
+              },
+              {
+                name: 'SKY ACTION',
+                hex: '#2F80ED',
+                bg: '#2F80ED',
+                text: '#FFFFFF',
+              },
+            ],
+          },
+          {
+            id: 'kisaanyug-typography',
+            eyebrow: '02 / TYPOGRAPHY',
+            title: 'KisaanYug',
+            subtitle: 'BILINGUAL TYPE SYSTEM',
+            accentBg: '#161616',
+            accentText: '#FFFFFF',
+            variant: 'typography',
+          },
+        ],
+      },
+      {
+        id: 'kisaanyug-full-phone',
+        layout: 'full',
+        cards: [
+          {
+            id: 'kisaanyug-c-1',
+            eyebrow: '03 / BILINGUAL ONBOARDING',
+            title: 'Hindi & English Language Selection',
+            accentBg: '#050505',
+            accentText: '#FFFFFF',
+            aspect: 'landscape',
+            image: '/images/kisaanyug/nothing-phone.jpg',
+            imageAlt:
+              'Nothing Phone 1 mockup showing KisaanYug Hindi and English language selector screen alongside the Glyph rear hardware view',
+          },
+        ],
+      },
+      {
+        id: 'kisaanyug-full-billboard',
+        layout: 'full',
+        cards: [
+          {
+            id: 'kisaanyug-c-2',
+            eyebrow: '04 / OUT-OF-HOME CAMPAIGN',
+            title: 'Street-Level Brand Presence',
+            accentBg: '#0E120E',
+            accentText: '#FFFFFF',
+            aspect: 'landscape',
+            image: '/images/kisaanyug/billboards.jpg',
+            imageAlt:
+              'Sunlit outdoor street billboard showcasing the KisaanYug green gradient brand identity',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'e-khata',
+    index: '03',
+    title: 'e Khata',
+    category: 'Mobile Application',
+    year: '2025',
+    client: 'e Khata',
+    industry: 'Fintech, Bookkeeping',
+    info: 'e Khata is a bilingual digital ledger and credit-book app engineered for Indian shopkeepers and small businesses. Combining frosted dark-mode telemetry, instant customer credit tracking, and one-tap payment reminders in Hindi and English.',
+    themeBg: '#E4ECEB',
+    themeText: '#111111',
+    coverImage: '/images/ekhata/cover.jpg',
+    coverAlt:
+      'e Khata frosted dark teal and midnight gradient poster featuring the bilingual ई-Khata wordmark',
+    gallery: [
+      {
+        id: 'ekhata-bento-system',
+        layout: 'bento',
+        cards: [
+          {
+            id: 'ekhata-palette',
+            eyebrow: '01 / COLOR SYSTEM',
+            title: 'Ledger Tokens',
+            accentBg: '#064E46',
+            accentText: '#FFFFFF',
+            variant: 'palette',
+            swatches: [
+              {
+                name: 'DEEP TEAL',
+                hex: '#064E46',
+                bg: '#064E46',
+                text: '#FFFFFF',
+              },
+              {
+                name: 'MIDNIGHT',
+                hex: '#080E26',
+                bg: '#0B132B',
+                text: '#FFFFFF',
+              },
+              {
+                name: 'FROSTED WHITE',
+                hex: '#F2F5F4',
+                bg: '#E8EEEC',
+                text: '#111111',
+              },
+            ],
+          },
+          {
+            id: 'ekhata-typography',
+            eyebrow: '02 / TYPOGRAPHY',
+            title: 'e Khata',
+            subtitle: 'DEVANAGARI & LATIN TYPE',
+            accentBg: '#0B132B',
+            accentText: '#FFFFFF',
+            variant: 'typography',
+          },
+        ],
+      },
+      {
+        id: 'ekhata-bento-screens',
+        layout: 'bento',
+        cards: [
+          {
+            id: 'ekhata-c-shop-list',
+            eyebrow: '03 / CUSTOMER LEDGER',
+            title: 'Shop Dues & Voice Entry Bar',
+            accentBg: '#091512',
+            accentText: '#FFFFFF',
+            aspect: 'portrait',
+            image: '/images/ekhata/shop-ledger.jpg',
+            imageAlt:
+              'Hand holding smartphone displaying e Khata Shop customer ledger list with search, filter, sort, and voice entry mic',
+          },
+          {
+            id: 'ekhata-c-tx-detail',
+            eyebrow: '04 / CREDIT & INTEREST',
+            title: 'Gave, Receive & Interest Breakdown',
+            accentBg: '#0B1714',
+            accentText: '#FFFFFF',
+            aspect: 'portrait',
+            image: '/images/ekhata/transaction-detail.jpg',
+            imageAlt:
+              'Close-up smartphone view of e Khata Rajeev Jadugar transaction screen showing 8000 Gave, 8125 to Receive, 2.5% interest, and bill attachment',
+          },
+        ],
+      },
+      {
+        id: 'ekhata-full-widget',
+        layout: 'full',
+        cards: [
+          {
+            id: 'ekhata-c-tx-widget',
+            eyebrow: '05 / FLOATING TRANSACTION CARD',
+            title: 'Shop · Transaction Quick Summary',
+            accentBg: '#0E1916',
+            accentText: '#FFFFFF',
+            aspect: 'portrait',
+            image: '/images/ekhata/transaction-widget.jpg',
+            imageAlt:
+              'Floating e Khata Shop Transaction glass card over botanical motion-blur backdrop showing Rajeev Jadugar credit balance',
+          },
+        ],
+      },
+      {
+        id: 'ekhata-full-garage',
+        layout: 'full',
+        cards: [
+          {
+            id: 'ekhata-c-1',
+            eyebrow: '06 / ARCHITECTURAL DISPLAY',
+            title: 'Large-Format Shutter Identity',
+            accentBg: '#121414',
+            accentText: '#FFFFFF',
+            aspect: 'landscape',
+            image: '/images/ekhata/garage-banner.jpg',
+            imageAlt:
+              'Minimalist white concrete storefront garage shutter displaying the e Khata frosted teal and navy brand graphic',
+          },
+        ],
+      },
+      {
+        id: 'ekhata-full-lightbox',
+        layout: 'full',
+        cards: [
+          {
+            id: 'ekhata-c-2',
+            eyebrow: '07 / ENVIRONMENTAL SIGNAGE',
+            title: 'Illuminated Lightbox Sign',
+            accentBg: '#141616',
+            accentText: '#FFFFFF',
+            aspect: 'landscape',
+            image: '/images/ekhata/lightbox-sign.jpg',
+            imageAlt:
+              'Square wall-mounted illuminated lightbox sign featuring the e Khata gradient brand identity on concrete facade',
           },
         ],
       },
